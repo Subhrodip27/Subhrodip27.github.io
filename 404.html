@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Page Not Found | Subhrodip Paul</title>
+
+    <!-- Custom SP Monogram Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232C1E16'/%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='none' stroke='%23D95D39' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='26' fill='%23FAF6F0'%3ESP%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#FAF6F0">
+
+    <!-- Google Fonts: Fraunces + Poppins + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #FAF6F0;
+            --bg-card: #FFFFFF;
+            --bg-surface: #F5EFE6;
+            --text-main: #2C1E16;
+            --text-secondary: #3E2723;
+            --text-muted: #6B574C;
+            --border-color: #E5DDD3;
+            --border-strong: #D4C8BA;
+            --accent-primary: #D95D39;
+            --accent-text: #C44926;
+            --accent-hover: #AE3D1D;
+            --accent-tint: rgba(217, 93, 57, 0.11);
+            --accent-border: rgba(217, 93, 57, 0.35);
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Poppins', sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--text-main);
+            background-color: var(--bg-main);
+            background-image: radial-gradient(rgba(44, 30, 22, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+            overflow-x: clip;
+        }
+
+        /* Header */
+        header {
+            background: rgba(250, 246, 240, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 13px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent-text);
+            background: var(--accent-tint);
+            border: 1px solid var(--accent-border);
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.35);
+                opacity: 0.55;
+            }
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(40px, 6vw, 72px) 24px;
+        }
+
+        .error-layout {
+            width: 100%;
+            max-width: 1040px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            align-items: center;
+            gap: clamp(32px, 5vw, 60px);
+        }
+
+        /* Left: Typography & Actions */
+        .error-content {
+            min-width: 0;
+        }
+
+        .error-code-wrap {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .error-code {
+            font-family: var(--font-display);
+            font-size: clamp(78px, 12vw, 132px);
+            font-weight: 700;
+            line-height: 0.92;
+            letter-spacing: -0.04em;
+            color: var(--text-main);
+            text-shadow: 5px 5px 0 var(--accent-primary);
+            user-select: none;
+        }
+
+        .error-title {
+            font-family: var(--font-display);
+            font-size: clamp(26px, 3.2vw, 38px);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .error-desc {
+            color: var(--text-muted);
+            font-size: 15.5px;
+            max-width: 480px;
+            margin-bottom: 24px;
+            line-height: 1.75;
+        }
+
+        .missing-path {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--accent-text);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 1px 7px;
+            word-break: break-all;
+        }
+
+        /* Unified 3D Asymmetric Buttons */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 22px;
+            border-radius: 14px 3px 14px 3px;
+            border: 1.5px solid var(--text-main);
+            box-shadow: 3px 3px 0 var(--text-main);
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-radius 0.25s ease, transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn.primary {
+            background: var(--accent-text);
+            color: #FFFFFF;
+        }
+
+        .btn.secondary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .btn:hover {
+            border-radius: 3px 14px 3px 14px;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--text-main);
+        }
+
+        .btn.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn.secondary:hover {
+            color: var(--accent-text);
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--text-main);
+        }
+
+        .btn:focus-visible,
+        .quick-links a:focus-visible,
+        .logo:focus-visible {
+            outline: 2px solid var(--accent-text);
+            outline-offset: 3px;
+        }
+
+        /* Quick Section Links */
+        .quick-links-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .quick-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .quick-links a:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-text);
+            transform: translateY(-2px);
+        }
+
+        /* Right: Espresso Developer Code Card */
+        .code-card {
+            background: var(--text-main);
+            color: var(--bg-main);
+            border: 2px solid var(--text-main);
+            border-radius: 18px 6px 18px 6px;
+            box-shadow: 8px 8px 0 var(--accent-primary);
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .code-card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 11px 11px 0 var(--accent-primary);
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(250, 246, 240, 0.12);
+        }
+
+        .dots {
+            display: flex;
+            gap: 7px;
+        }
+
+        .dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dots span:nth-child(1) { background: var(--accent-primary); }
+        .dots span:nth-child(2) { background: #E5B26B; }
+        .dots span:nth-child(3) { background: #8FA88B; }
+
+        .filename {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--border-strong);
+        }
+
+        .code-body {
+            padding: 22px;
+            overflow-x: auto;
+        }
+
+        .code-body pre {
+            font-family: var(--font-mono);
+            font-size: clamp(12px, 1vw, 13.5px);
+            line-height: 1.85;
+            margin: 0;
+        }
+
+        .c-comment { color: #A69589; }
+        .c-keyword { color: #E06D3B; font-weight: 600; }
+        .c-var     { color: #FAF6F0; font-weight: 600; }
+        .c-key     { color: #D4C8BA; }
+        .c-str     { color: #F2C18D; }
+        .c-num     { color: #E06D3B; font-weight: 600; }
+
+        .code-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 18px;
+            background: rgba(255, 255, 255, 0.04);
+            border-top: 1px solid rgba(250, 246, 240, 0.1);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--border-strong);
+        }
+
+        .code-footer i {
+            color: var(--accent-primary);
+            margin-right: 6px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--text-main);
+            color: var(--bg-surface);
+            font-size: 13.5px;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .status-dot {
+                animation: none;
+            }
+            .btn,
+            .code-card,
+            .quick-links a {
+                transition: none;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .error-layout {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .error-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .actions,
+            .quick-links {
+                justify-content: center;
+            }
+
+            .code-card {
+                max-width: 500px;
+                width: 100%;
+                margin: 0 auto;
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav {
+                padding: 12px 18px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .code-card {
+                box-shadow: 6px 6px 0 var(--accent-primary);
+            }
+
+            .code-body {
+                padding: 18px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="nav" aria-label="404 navigation">
+            <a href="./" class="logo">My Portfolio</a>
+            <span class="status-tag">
+                <span class="status-dot" aria-hidden="true"></span>
+                HTTP 404
+            </span>
+        </nav>
+    </header>
+
+    <main>
+        <section class="error-layout" aria-labelledby="error-title">
+            <div class="error-content">
+                <div class="error-code-wrap" aria-hidden="true">
+                    <div class="error-code">404</div>
+                </div>
+
+                <h1 class="error-title" id="error-title">Looks like this route took a wrong turn.</h1>
+                <p class="error-desc">
+                    The page <code class="missing-path" id="missing-path">/unknown</code> doesn't exist or may have
+                    been moved. Head back to the portfolio and keep exploring.
+                </p>
+
+                <div class="actions">
+                    <a href="./" class="btn primary">
+                        <i class="fa-solid fa-house" aria-hidden="true"></i> Back to Home
+                    </a>
+                    <button type="button" class="btn secondary" id="go-back-btn">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Go Back
+                    </button>
+                </div>
+
+                <p class="quick-links-label">Or jump straight to:</p>
+                <div class="quick-links">
+                    <a href="./#about"><i class="fa-regular fa-user" aria-hidden="true"></i> About</a>
+                    <a href="./#skills"><i class="fa-solid fa-code" aria-hidden="true"></i> Skills</a>
+                    <a href="./#projects"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Projects</a>
+                    <a href="./#contact"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Contact</a>
+                </div>
+            </div>
+
+            <div class="code-card" aria-label="404 error details code snippet">
+                <div class="code-header">
+                    <div class="dots" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span class="filename">route.error.js</span>
+                </div>
+
+                <div class="code-body">
+                    <pre><code><span class="c-comment">// Route lookup failed</span>
+<span class="c-keyword">const</span> <span class="c-var">response</span> = {
+  <span class="c-key">status</span>: <span class="c-num">404</span>,
+  <span class="c-key">error</span>: <span class="c-str">"Not Found"</span>,
+  <span class="c-key">path</span>: <span class="c-str" id="code-path">"/unknown"</span>,
+  <span class="c-key">fix</span>: <span class="c-str">"return home &amp; explore"</span>
+};</code></pre>
+                </div>
+
+                <div class="code-footer">
+                    <span><i class="fa-solid fa-terminal" aria-hidden="true"></i> Redirect ready</span>
+                    <span>UTF-8 &bull; JS</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Subhrodip Paul. Built with HTML, CSS &amp; JavaScript.</p>
+    </footer>
+
+    <script>
+        // Safely display the requested URL path using textContent
+        const path = window.location.pathname || "/unknown";
+        const displayPath = path.length > 36 ? path.slice(0, 33) + "..." : path;
+
+        const missingPathEl = document.getElementById("missing-path");
+        const codePathEl = document.getElementById("code-path");
+
+        if (missingPathEl) missingPathEl.textContent = displayPath;
+        if (codePathEl) codePathEl.textContent = JSON.stringify(displayPath);
+
+        // Go back to previous page, or fallback to home if opened directly
+        const goBackBtn = document.getElementById("go-back-btn");
+        if (goBackBtn) {
+            goBackBtn.addEventListener("click", () => {
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = "./";
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
