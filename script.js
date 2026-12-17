@@ -1,50 +1,77 @@
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 // 1. Mobile Navigation Toggle
+const header = document.querySelector("header");
 const menuToggle = document.getElementById("menu-toggle");
 const navLinks = document.getElementById("nav-links");
 const navItems = document.querySelectorAll(".nav-links a");
 
 if (menuToggle && navLinks) {
+    const toggleIcon = menuToggle.querySelector("i");
+
+    function setMenuOpen(isOpen) {
+        navLinks.classList.toggle("open", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        if (toggleIcon) {
+            toggleIcon.classList.toggle("fa-bars", !isOpen);
+            toggleIcon.classList.toggle("fa-xmark", isOpen);
+        }
+    }
+
     menuToggle.addEventListener("click", () => {
-        navLinks.classList.toggle("open");
+        setMenuOpen(!navLinks.classList.contains("open"));
     });
 
     navItems.forEach((link) => {
-        link.addEventListener("click", () => {
-            navLinks.classList.remove("open");
-        });
+        link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && navLinks.classList.contains("open")) {
+            setMenuOpen(false);
+            menuToggle.focus();
+        }
+    });
+
+    document.addEventListener("click", (e) => {
+        if (navLinks.classList.contains("open") && header && !header.contains(e.target)) {
+            setMenuOpen(false);
+        }
     });
 }
 
-// 2. Scroll Spy: Highlight active navbar box while scrolling or clicking
+// 2. Scroll Spy: Highlight active navbar link while scrolling
 const sections = document.querySelectorAll("main section[id]");
 
 function updateActiveNav() {
-    let currentId = "home";
-    const scrollPos = window.scrollY + 150;
+    if (!sections.length) return;
+
+    let currentId = sections[0].getAttribute("id");
+    const scrollPos = window.scrollY + 140;
 
     sections.forEach((section) => {
-        if (scrollPos >= section.offsetTop) {
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+        if (scrollPos >= sectionTop) {
             currentId = section.getAttribute("id");
         }
     });
 
     // Ensure Contact highlights when scrolled to the bottom of the page
-    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 40) {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
         currentId = sections[sections.length - 1].getAttribute("id");
     }
 
     navItems.forEach((link) => {
-        link.classList.remove("active");
-        if (link.getAttribute("href") === `#${currentId}`) {
-            link.classList.add("active");
-        }
+        const isActive = link.getAttribute("href") === `#${currentId}`;
+        link.classList.toggle("active", isActive);
     });
 }
 
-window.addEventListener("scroll", updateActiveNav);
+window.addEventListener("scroll", updateActiveNav, { passive: true });
 window.addEventListener("load", updateActiveNav);
+updateActiveNav();
 
-// 3. Independent Category Filters (works separately for Skills and Projects)
+// 3. Independent Category Filters (Skills and Projects)
 function setupFilter(sectionId, cardSelector) {
     const section = document.getElementById(sectionId);
     if (!section) return;
@@ -54,17 +81,22 @@ function setupFilter(sectionId, cardSelector) {
 
     buttons.forEach((button) => {
         button.addEventListener("click", () => {
-            buttons.forEach((btn) => btn.classList.remove("active"));
+            buttons.forEach((btn) => {
+                btn.classList.remove("active");
+                btn.setAttribute("aria-pressed", "false");
+            });
             button.classList.add("active");
+            button.setAttribute("aria-pressed", "true");
 
             const filter = button.getAttribute("data-filter");
 
             cards.forEach((card) => {
                 const category = card.getAttribute("data-category");
-                if (filter === "all" || category === filter) {
-                    card.classList.remove("hidden");
-                } else {
-                    card.classList.add("hidden");
+                const isMatch = filter === "all" || category === filter;
+                card.classList.toggle("hidden", !isMatch);
+                if (isMatch) {
+                    card.style.transitionDelay = "0s";
+                    card.classList.add("show");
                 }
             });
         });
@@ -74,56 +106,100 @@ function setupFilter(sectionId, cardSelector) {
 setupFilter("skills", ".skill-card");
 setupFilter("projects", ".project-card");
 
-// 4. Copy Email Button
+// 4. Copy Email Button (with fallback for non-HTTPS/local previews)
 const copyBtn = document.getElementById("copy-email-btn");
 const emailText = document.getElementById("email-text");
 
 if (copyBtn && emailText) {
-    copyBtn.addEventListener("click", () => {
-        navigator.clipboard.writeText(emailText.textContent.trim()).then(() => {
-            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
-            copyBtn.classList.add("copied");
+    let copyTimeout;
 
-            setTimeout(() => {
-                copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
-                copyBtn.classList.remove("copied");
-            }, 2000);
-        });
+    function showCopySuccess() {
+        clearTimeout(copyTimeout);
+        copyBtn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+        copyBtn.classList.add("copied");
+        copyBtn.title = "Copied!";
+        copyBtn.setAttribute("aria-label", "Email copied");
+
+        copyTimeout = setTimeout(() => {
+            copyBtn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+            copyBtn.classList.remove("copied");
+            copyBtn.title = "Copy email";
+            copyBtn.setAttribute("aria-label", "Copy email address");
+        }, 2000);
+    }
+
+    function fallbackCopy(text) {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+            if (document.execCommand("copy")) {
+                showCopySuccess();
+            }
+        } catch {
+            // Clipboard unavailable; user can click the mailto link directly
+        } finally {
+            document.body.removeChild(tempInput);
+        }
+    }
+
+    copyBtn.addEventListener("click", () => {
+        const email = emailText.textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(showCopySuccess).catch(() => fallbackCopy(email));
+        } else {
+            fallbackCopy(email);
+        }
     });
 }
 
-// 5. Contact Form Validation & Real Email Sending (Web3Forms)
+// 5. Contact Form Validation & Email Sending (Web3Forms)
 const contactForm = document.getElementById("contact-form");
 const formStatus = document.getElementById("form-status");
 
 if (contactForm && formStatus) {
+    function setStatus(message, type = "") {
+        formStatus.textContent = message;
+        formStatus.classList.remove("success", "error");
+        if (type) formStatus.classList.add(type);
+    }
+
     contactForm.addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const name = document.getElementById("name").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const subject = document.getElementById("subject").value;
-        const message = document.getElementById("message").value.trim();
+        const nameInput = document.getElementById("name");
+        const emailInput = document.getElementById("email");
+        const subjectInput = document.getElementById("subject");
+        const messageInput = document.getElementById("message");
         const submitBtn = contactForm.querySelector(".submit-btn");
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const subject = subjectInput.value;
+        const message = messageInput.value.trim();
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!name || !email || !subject || !message) {
-            formStatus.textContent = "Please fill in all fields before sending.";
-            formStatus.classList.add("error");
+            setStatus("Please fill in all fields before sending.", "error");
+            const firstEmpty = [nameInput, emailInput, subjectInput, messageInput].find((el) => !el.value.trim());
+            if (firstEmpty) firstEmpty.focus();
             return;
         }
 
         if (!emailPattern.test(email)) {
-            formStatus.textContent = "Please enter a valid email address.";
-            formStatus.classList.add("error");
+            setStatus("Please enter a valid email address.", "error");
+            emailInput.focus();
             return;
         }
 
         submitBtn.disabled = true;
-        submitBtn.innerHTML = 'Sending... <i class="fa-solid fa-spinner fa-spin"></i>';
-        formStatus.classList.remove("error");
-        formStatus.textContent = "";
+        submitBtn.innerHTML = 'Sending... <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
+        setStatus("");
 
         try {
             const formData = new FormData(contactForm);
@@ -140,32 +216,29 @@ if (contactForm && formStatus) {
 
             const result = await response.json();
 
-            if (result.success) {
-                formStatus.textContent = `Thanks, ${name}! Your message has been sent to my inbox.`;
+            if (response.ok && result.success) {
+                setStatus(`Thanks, ${name}! Your message has been sent to my inbox.`, "success");
                 contactForm.reset();
             } else {
-                formStatus.textContent = result.message || "Something went wrong. Please try again.";
-                formStatus.classList.add("error");
+                setStatus(result.message || "Something went wrong. Please try again.", "error");
             }
-        } catch (error) {
-            formStatus.textContent = "Network error. Please check your connection and try again.";
-            formStatus.classList.add("error");
+        } catch {
+            setStatus("Network error. Please check your connection and try again.", "error");
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = 'Send Message <i class="fa-regular fa-paper-plane"></i>';
+            submitBtn.innerHTML = 'Send Message <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>';
         }
     });
 }
 
 // 6. Scroll Reveal Animations (Staggered Cards & Directional Sections)
-const revealTargets = [
-    ...document.querySelectorAll(".section-heading, .filter-buttons, .exploring-box, .github-banner")
-];
+const revealTargets = document.querySelectorAll(
+    ".section-heading, .filter-buttons, .exploring-box, .github-banner"
+);
 
 revealTargets.forEach((el) => el.classList.add("reveal"));
 
-// Directional slide-in for 2-column layouts
-document.querySelectorAll(".my-img, .contact-info").forEach((el) => {
+document.querySelectorAll(".about-code-card, .contact-info").forEach((el) => {
     el.classList.add("reveal", "from-left");
 });
 
@@ -173,60 +246,101 @@ document.querySelectorAll(".about-content, .contact-form-box").forEach((el) => {
     el.classList.add("reveal", "from-right");
 });
 
-// Staggered arrival for cards inside each grid
 document.querySelectorAll(".about-cards, .edu-grid, .skills-grid, .projects-grid").forEach((grid) => {
     const cards = grid.querySelectorAll(".card, .edu-card, .skill-card, .project-card");
     cards.forEach((card, index) => {
         card.classList.add("reveal");
-        card.style.transitionDelay = `${(index % 3) * 0.12}s`;
+        card.style.transitionDelay = `${(index % 3) * 0.1}s`;
     });
 });
 
-const observer = new IntersectionObserver(
-    (entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("show");
-                // Clear stagger delay after entrance so hover remains instant
-                setTimeout(() => {
-                    entry.target.style.transitionDelay = "0s";
-                }, 800);
-                observer.unobserve(entry.target);
-            }
-        });
-    },
-    { threshold: 0.15 }
-);
+const allRevealEls = document.querySelectorAll(".reveal");
 
-document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+if (!prefersReducedMotion && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const target = entry.target;
+                    const delayMs = parseFloat(target.style.transitionDelay || "0") * 1000;
+                    target.classList.add("show");
 
-/* ==================== BRUSH-STROKE PORTRAIT ANIMATION ==================== */
+                    // Clear stagger delay after entrance so hover remains instant
+                    setTimeout(() => {
+                        target.style.transitionDelay = "0s";
+                    }, delayMs + 650);
+
+                    observer.unobserve(target);
+                }
+            });
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
+    );
+
+    allRevealEls.forEach((el) => observer.observe(el));
+} else {
+    allRevealEls.forEach((el) => el.classList.add("show"));
+}
+
+// 7. Brush-Stroke Portrait Animation & Desktop Parallax
 const brushFrame = document.getElementById("brushFrame");
 
 if (brushFrame) {
-    // Trigger smooth entrance animation on load
-    window.addEventListener("load", () => {
-        requestAnimationFrame(() => {
-            brushFrame.classList.add("animate-in");
-        });
+    requestAnimationFrame(() => {
+        brushFrame.classList.add("animate-in");
     });
 
-    // Subtle separate-layer parallax on desktop hover
     const brushBack = brushFrame.querySelector(".brush-back");
     const brushFront = brushFrame.querySelector(".brush-front");
+    const supportsHover = window.matchMedia("(pointer: fine)").matches;
 
-    brushFrame.addEventListener("mousemove", (e) => {
-        if (window.innerWidth <= 768) return;
-        const rect = brushFrame.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
+    if (!prefersReducedMotion && supportsHover && brushBack && brushFront) {
+        setTimeout(() => {
+            brushFrame.classList.add("parallax-ready");
+        }, 1250);
 
-        brushBack.style.transform = `translate(${x * -10}px, ${y * -10}px)`;
-        brushFront.style.transform = `translate(${x * 12}px, ${y * 12}px)`;
-    });
+        brushFrame.addEventListener("mousemove", (e) => {
+            if (window.innerWidth <= 960) return;
+            const rect = brushFrame.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
 
-    brushFrame.addEventListener("mouseleave", () => {
-        brushBack.style.transform = "translate(0, 0)";
-        brushFront.style.transform = "translate(0, 0)";
-    });
+            brushBack.style.transform = `translate(${x * -10}px, ${y * -10}px)`;
+            brushFront.style.transform = `translate(${x * 12}px, ${y * 12}px)`;
+        });
+
+        brushFrame.addEventListener("mouseleave", () => {
+            brushBack.style.transform = "translate(0, 0)";
+            brushFront.style.transform = "translate(0, 0)";
+        });
+    }
+}
+
+// 8. Hero Typewriter Effect
+const typewriterEl = document.getElementById("typewriterText");
+
+if (typewriterEl && !prefersReducedMotion) {
+    const prefix = "Hi, I'm ";
+    const nameText = "Subhrodip Paul";
+    const fullText = prefix + nameText;
+    let index = 0;
+    const typeSpeed = 80;
+
+    typewriterEl.textContent = "";
+
+    function typeNextChar() {
+        if (index <= fullText.length) {
+            const current = fullText.slice(0, index);
+            if (index <= prefix.length) {
+                typewriterEl.textContent = current;
+            } else {
+                const typedName = current.slice(prefix.length);
+                typewriterEl.innerHTML = `${prefix}<span class="typed-name">${typedName}</span>`;
+            }
+            index++;
+            setTimeout(typeNextChar, typeSpeed);
+        }
+    }
+
+    setTimeout(typeNextChar, 200);
 }
