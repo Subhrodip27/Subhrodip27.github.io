@@ -199,3 +199,34 @@ const observer = new IntersectionObserver(
 );
 
 document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+/* ==================== BRUSH-STROKE PORTRAIT ANIMATION ==================== */
+const brushFrame = document.getElementById("brushFrame");
+
+if (brushFrame) {
+    // Trigger smooth entrance animation on load
+    window.addEventListener("load", () => {
+        requestAnimationFrame(() => {
+            brushFrame.classList.add("animate-in");
+        });
+    });
+
+    // Subtle separate-layer parallax on desktop hover
+    const brushBack = brushFrame.querySelector(".brush-back");
+    const brushFront = brushFrame.querySelector(".brush-front");
+
+    brushFrame.addEventListener("mousemove", (e) => {
+        if (window.innerWidth <= 768) return;
+        const rect = brushFrame.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+        brushBack.style.transform = `translate(${x * -10}px, ${y * -10}px)`;
+        brushFront.style.transform = `translate(${x * 12}px, ${y * 12}px)`;
+    });
+
+    brushFrame.addEventListener("mouseleave", () => {
+        brushBack.style.transform = "translate(0, 0)";
+        brushFront.style.transform = "translate(0, 0)";
+    });
+}

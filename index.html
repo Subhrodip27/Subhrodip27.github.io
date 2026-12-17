@@ -79,8 +79,8 @@
                                 aria-label="GitHub">
                                 <i class="fa-brands fa-github"></i>
                             </a>
-                            <a href="https://www.linkedin.com/in/subhrodippaul-2700r/" target="_blank" rel="noopener noreferrer"
-                                aria-label="LinkedIn">
+                            <a href="https://www.linkedin.com/in/subhrodippaul-2700r/" target="_blank"
+                                rel="noopener noreferrer" aria-label="LinkedIn">
                                 <i class="fa-brands fa-linkedin-in"></i>
                             </a>
                             <a href="#contact" aria-label="Email">
@@ -91,13 +91,89 @@
                 </div>
 
                 <div class="hero-img">
-                    <div class="img-frame">
-                        <img src="home_img.png" alt="Subhrodip Paul">
+                    <div class="brush-frame" id="brushFrame">
+                        <!-- Layer 1: Back Espresso & Burnt Orange Under-Strokes -->
+                        <svg class="brush-layer brush-back" viewBox="0 0 500 500" aria-hidden="true">
+                            <defs>
+                                <filter id="dry-brush-heavy" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.075" numOctaves="4"
+                                        seed="8" result="noise" />
+                                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="13" xChannelSelector="R"
+                                        yChannelSelector="G" />
+                                </filter>
+                            </defs>
+
+                            <!-- Broad uneven espresso base stroke -->
+                            <path class="stroke-draw"
+                                d="M 255 42 C 378 38, 464 134, 458 256 C 452 374, 362 462, 244 456 C 128 450, 40 364, 44 246 C 48 138, 126 52, 232 43"
+                                fill="none" stroke="#2C1E16" stroke-width="24" stroke-linecap="round"
+                                stroke-dasharray="480 32 340 24 390" filter="url(#dry-brush-heavy)" opacity="0.88" />
+
+                            <!-- Outer terracotta dry-brush sweep -->
+                            <path class="stroke-draw delay-1"
+                                d="M 110 88 C 204 20, 354 34, 424 128 C 484 210, 474 344, 386 418 C 296 486, 152 476, 84 382"
+                                fill="none" stroke="#D95D39" stroke-width="30" stroke-linecap="round"
+                                stroke-dasharray="560 40 460" filter="url(#dry-brush-heavy)" opacity="0.92" />
+                        </svg>
+
+                        <!-- Layer 2: Centered Profile Photograph (Separate Layer) -->
+                        <div class="portrait-mask">
+                            <img src="my_img.png" alt="Subhrodip Paul Portrait" />
+                        </div>
+
+                        <!-- Layer 3: Front Overlapping Brush Strokes, Bristles & Paint Splatter -->
+                        <svg class="brush-layer brush-front" viewBox="0 0 500 500" aria-hidden="true">
+                            <defs>
+                                <filter id="dry-brush-fine" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.06 0.11" numOctaves="3" seed="19"
+                                        result="fineNoise" />
+                                    <feDisplacementMap in="SourceGraphic" in2="fineNoise" scale="8" xChannelSelector="R"
+                                        yChannelSelector="G" />
+                                </filter>
+                            </defs>
+
+                            <!-- Primary overlapping burnt orange stroke -->
+                            <path class="stroke-draw delay-2"
+                                d="M 64 294 C 42 184, 114 70, 228 52 C 344 34, 446 112, 456 226 C 464 328, 398 424, 294 446 C 194 466, 98 410, 72 322"
+                                fill="none" stroke="#D95D39" stroke-width="20" stroke-linecap="round"
+                                stroke-dasharray="390 28 310 18 420" filter="url(#dry-brush-fine)" />
+
+                            <!-- Thin espresso bristle accents with natural gaps -->
+                            <path class="stroke-draw delay-3"
+                                d="M 164 60 C 266 26, 388 78, 434 176 C 474 264, 438 380, 344 432" fill="none"
+                                stroke="#2C1E16" stroke-width="7" stroke-linecap="round"
+                                stroke-dasharray="165 45 210 35 190" filter="url(#dry-brush-fine)" opacity="0.85" />
+
+                            <path class="stroke-draw delay-3"
+                                d="M 332 444 C 228 476, 108 424, 62 324 C 32 256, 42 172, 90 112" fill="none"
+                                stroke="#2C1E16" stroke-width="11" stroke-linecap="round"
+                                stroke-dasharray="230 34 195 28 110" filter="url(#dry-brush-fine)" opacity="0.9" />
+
+                            <!-- Fine wispy outer brush flicks -->
+                            <path d="M 48 210 C 56 140, 102 82, 168 54" fill="none" stroke="#D95D39" stroke-width="4"
+                                stroke-linecap="round" stroke-dasharray="70 18 45" filter="url(#dry-brush-fine)"
+                                opacity="0.75" />
+
+                            <!-- Organic paint splatter dots -->
+                            <g fill="#2C1E16" opacity="0.75">
+                                <circle cx="436" cy="396" r="3.2" />
+                                <circle cx="448" cy="404" r="1.8" />
+                                <circle cx="72" cy="126" r="2.6" />
+                                <circle cx="316" cy="30" r="2.2" />
+                            </g>
+                            <g fill="#D95D39" opacity="0.85">
+                                <circle cx="304" cy="24" r="3" />
+                                <circle cx="458" cy="144" r="2.4" />
+                                <circle cx="60" cy="364" r="2.8" />
+                            </g>
+                        </svg>
+
+                        <!-- Existing Floating Badge (Optional — remove if you prefer a minimal frame) -->
                         <div class="floating-badge">
-                            <i class="fa-solid fa-code"></i>
+                            <i class="fas fa-code"></i>
                             <div>
                                 <strong>B.Tech CSE</strong>
-                                <span>Web &amp; Software Dev</span>
+                                <span>Web Developer</span>
                             </div>
                         </div>
                     </div>
@@ -541,8 +617,8 @@
                                 aria-label="GitHub">
                                 <i class="fa-brands fa-github"></i> GitHub
                             </a>
-                            <a href="https://www.linkedin.com/in/subhrodippaul-2700r/" target="_blank" rel="noopener noreferrer"
-                                aria-label="LinkedIn">
+                            <a href="https://www.linkedin.com/in/subhrodippaul-2700r/" target="_blank"
+                                rel="noopener noreferrer" aria-label="LinkedIn">
                                 <i class="fa-brands fa-linkedin-in"></i> LinkedIn
                             </a>
                         </div>
